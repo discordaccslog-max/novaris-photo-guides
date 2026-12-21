@@ -60,7 +60,7 @@ test("cart: add guides with add-ons, change them, and remove them", async ({ pag
   await expect(page.locator(".header-cart [data-cart-count]")).toHaveText("1");
 });
 
-test("cart: checkout needs the terms box, and checkout is a placeholder", async ({ page }) => {
+test("cart: checkout needs the terms box, then a step-by-step checkout with payment coming soon", async ({ page }) => {
   await page.goto("/cart.html");
   await expect(page.locator(".cart-empty")).toContainText("Your cart is empty.");
   await page.goto("/drone-aerial-planning-guide.html");
@@ -79,8 +79,38 @@ test("cart: checkout needs the terms box, and checkout is a placeholder", async 
   await go.click();
   await expect(page).toHaveURL(/\/checkout\.html$/);
   await expect(page.locator("[data-checkout-summary] .cart-item")).toContainText("Drone & Aerial Planning Guide");
-  await expect(page.locator("[data-checkout-form]")).toContainText("Checkout is coming soon.");
-  await expect(page.locator("[data-checkout-form] input")).toHaveCount(0);
+  // Step 1: details are checked before moving on.
+  await expect(page.locator(".step-link[aria-current='step']")).toContainText("Details");
+  await page.getByRole("button", { name: "Continue to billing" }).click();
+  await expect(page.locator("#email-error")).toHaveText("Enter your email address.");
+  await expect(page.locator("#email")).toBeFocused();
+  await page.fill("#email", "not-an-email");
+  await page.getByRole("button", { name: "Continue to billing" }).click();
+  await expect(page.locator("#email-error")).toHaveText("Enter a valid email address, like name@example.com.");
+  await page.fill("#email", "alex@example.com");
+  await page.fill("#first-name", "Alex");
+  await page.fill("#last-name", "Rivera");
+  await page.getByRole("button", { name: "Continue to billing" }).click();
+  // Step 2: billing.
+  await expect(page.locator("#step2-title")).toBeVisible();
+  await page.getByRole("button", { name: "Continue to review" }).click();
+  await expect(page.locator("#country-error")).toHaveText("Choose your country or region.");
+  await page.selectOption("#country", "US");
+  await page.fill("#address-1", "12 Test Street");
+  await page.fill("#city", "Portland");
+  await page.press("#city", "Enter");
+  // Step 3: review shows what was entered.
+  await expect(page.locator("[data-review='details']")).toContainText("Alex Rivera");
+  await expect(page.locator("[data-review='billing']")).toContainText("United States");
+  await expect(page.locator("[data-review-total]")).toHaveText(/^\$\d+ USD$/);
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await expect(page.locator("#email")).toHaveValue("alex@example.com");
+  await page.locator("[data-step-link='3']").click();
+  await page.getByRole("button", { name: "Continue to payment" }).click();
+  // Step 4: payment is a placeholder; nothing can be paid.
+  await expect(page.locator("[data-payment]")).toContainText("Payment coming soon.");
+  await expect(page.locator("[data-payment] input, [data-payment] button")).toHaveCount(0);
+  expect(await page.evaluate(() => window.NOVARIS_CHECKOUT.details().city)).toBe("Portland");
   await expect(page.locator("meta[name='robots']")).toHaveAttribute("content", "noindex, nofollow");
 });
 

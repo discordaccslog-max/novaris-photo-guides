@@ -941,12 +941,28 @@ function cartPage() {
 }
 
 /*
-  Checkout is a placeholder until the custom checkout form and payment method
-  are built. The order comes from window.NOVARIS_CART.items() (js/cart.js).
+  Checkout: a four-step form (details, billing, review, payment). Payment is a
+  placeholder until the custom payment processor is connected. The form logic
+  is in js/checkout.js; the order comes from window.NOVARIS_CART (js/cart.js).
 */
+const COUNTRY_CODES = "AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split(" ");
+
+function countryOptions() {
+  const names = new Intl.DisplayNames(["en"], { type: "region" });
+  return COUNTRY_CODES.map((c) => [c, names.of(c)])
+    .sort((a, b) => a[1].localeCompare(b[1], "en"))
+    .map(([c, n]) => `<option value="${c}">${html(n)}</option>`).join("");
+}
+
 function checkoutPage() {
+  const field = (id, label, attrs, opts = {}) => `
+          <div class="field${opts.wide ? " field-wide" : ""}">
+            <label for="${id}">${label}${opts.optional ? ' <span class="optional">(optional)</span>' : ""}</label>
+            <input id="${id}" name="${id}" ${attrs}${opts.optional ? "" : " required"}>
+          </div>`;
+  const step = (n, title) => `<li><button type="button" class="step-link" data-step-link="${n}" disabled><span class="step-num">${n}</span><span>${title}</span></button></li>`;
   const body = `
-<div class="wrap narrow">
+<div class="wrap">
   <header class="page-head">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <ol><li><a href="/cart.html">Cart</a></li><li aria-current="page">Checkout</li></ol>
@@ -955,23 +971,91 @@ function checkoutPage() {
     <h1>Checkout</h1>
   </header>
   <div class="checkout-layout">
-    <section aria-labelledby="summary-title">
+    <div class="checkout-main" data-checkout-ready hidden>
+      <ol class="checkout-steps" aria-label="Checkout steps">
+        ${step(1, "Details")}
+        ${step(2, "Billing")}
+        ${step(3, "Review")}
+        ${step(4, "Payment")}
+      </ol>
+
+      <form class="checkout-form" data-checkout-form novalidate autocomplete="on">
+        <section class="checkout-step" data-step="1" aria-labelledby="step1-title">
+          <h2 id="step1-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 1 of 4</span> Your details</h2>
+          <p class="muted small">We'll send your receipt and your guides to this email address.</p>
+          <div class="field-grid">${field("email", "Email address", 'type="email" autocomplete="email" inputmode="email"', { wide: true })}${field("first-name", "First name", 'type="text" autocomplete="given-name"')}${field("last-name", "Last name", 'type="text" autocomplete="family-name"')}${field("phone", "Phone", 'type="tel" autocomplete="tel"', { wide: true, optional: true })}
+          </div>
+          <div class="step-actions">
+            <a class="btn btn-ghost" href="/cart.html">Back to cart</a>
+            <button type="button" class="btn btn-primary" data-next>Continue to billing</button>
+          </div>
+        </section>
+
+        <section class="checkout-step" data-step="2" aria-labelledby="step2-title" hidden>
+          <h2 id="step2-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 2 of 4</span> Billing details</h2>
+          <p class="muted small">The address your payment method is registered to. It's also used to work out applicable taxes.</p>
+          <div class="field-grid">
+          <div class="field field-wide">
+            <label for="country">Country or region</label>
+            <select id="country" name="country" autocomplete="country" required>
+              <option value="">Choose…</option>${countryOptions()}
+            </select>
+          </div>${field("address-1", "Street address", 'type="text" autocomplete="address-line1"', { wide: true })}${field("address-2", "Apartment, suite, etc.", 'type="text" autocomplete="address-line2"', { wide: true, optional: true })}${field("city", "Town or city", 'type="text" autocomplete="address-level2"')}${field("region", "State, province, or region", 'type="text" autocomplete="address-level1"', { optional: true })}${field("postcode", "ZIP or postal code", 'type="text" autocomplete="postal-code"', { optional: true })}${field("company", "Company", 'type="text" autocomplete="organization"', { optional: true })}
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-ghost" data-back>Back</button>
+            <button type="button" class="btn btn-primary" data-next>Continue to review</button>
+          </div>
+        </section>
+
+        <section class="checkout-step" data-step="3" aria-labelledby="step3-title" hidden>
+          <h2 id="step3-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 3 of 4</span> Review your order</h2>
+          <div class="review-grid">
+            <div class="review-block">
+              <div class="review-head"><h3>Details</h3><button type="button" class="link-button" data-go="1">Edit<span class="visually-hidden"> details</span></button></div>
+              <p data-review="details"></p>
+            </div>
+            <div class="review-block">
+              <div class="review-head"><h3>Billing</h3><button type="button" class="link-button" data-go="2">Edit<span class="visually-hidden"> billing details</span></button></div>
+              <p data-review="billing"></p>
+            </div>
+          </div>
+          <p class="review-total"><span>Total</span><strong data-review-total></strong></p>
+          <p class="muted small">Applicable taxes are shown at payment. Your guides are delivered right after payment: Field Kit guides with a license code, PDF guides as a download. By continuing you confirm the <a href="/terms.html">Terms of Service</a> and <a href="/refunds.html">Refund Policy</a> you agreed to in your cart.</p>
+          <div class="step-actions">
+            <button type="button" class="btn btn-ghost" data-back>Back</button>
+            <button type="button" class="btn btn-primary" data-next>Continue to payment</button>
+          </div>
+        </section>
+
+        <section class="checkout-step" data-step="4" aria-labelledby="step4-title" hidden>
+          <h2 id="step4-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 4 of 4</span> Payment</h2>
+          <!--
+            Payment placeholder: connect the payment processor here.
+            Order: window.NOVARIS_CART.items() and .subtotal() (recalculate prices on the server).
+            Customer: window.NOVARIS_CHECKOUT.details().
+            After a successful payment: window.NOVARIS_CART.clear().
+          -->
+          <div class="checkout-placeholder" data-payment>
+            <p><strong>Payment coming soon.</strong></p>
+            <p>Payment isn't available yet, so no order can be placed and nothing will be charged. Your cart stays saved in this browser.</p>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-ghost" data-back>Back</button>
+          </div>
+        </section>
+      </form>
+      <p class="muted small checkout-help">Questions? Write to ${MAIL}.</p>
+    </div>
+
+    <aside class="checkout-summary" aria-labelledby="summary-title">
       <h2 id="summary-title" class="checkout-heading">Order summary</h2>
       <div data-checkout-summary><p class="muted">Loading your order…</p></div>
-    </section>
-    <section class="checkout-form" aria-labelledby="payment-title" data-checkout-ready hidden>
-      <h2 id="payment-title" class="checkout-heading">Payment</h2>
-      <!-- Placeholder: the custom checkout form and payment method go here. -->
-      <div class="checkout-placeholder" data-checkout-form>
-        <p><strong>Checkout is coming soon.</strong></p>
-        <p>Payment isn't available yet, so no order can be placed and nothing will be charged. Your cart stays saved in this browser.</p>
-      </div>
-      <p class="muted small">Questions? Write to ${MAIL}.</p>
-    </section>
+    </aside>
   </div>
 </div>
 <div class="section" aria-hidden="true" style="padding-top:0"></div>`;
-  write("checkout.html", pageDoc({ title: "Checkout | Novaris Photo Guides", desc: "Checkout for Novaris Photo Guides.", url: "/checkout.html", current: "cart", body, noindex: true }));
+  write("checkout.html", pageDoc({ title: "Checkout | Novaris Photo Guides", desc: "Checkout for Novaris Photo Guides.", url: "/checkout.html", current: "cart", body, noindex: true, extraHead: '<script src="/js/checkout.js" defer></script>\n' }));
 }
 
 function notFound() {
