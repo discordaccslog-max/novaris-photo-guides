@@ -30,6 +30,22 @@ const CONTENT = Object.fromEntries((await loadGuides()).map((g) => [g.slug, g]))
 
 const esc = (s) => String(s).replace(/&(?!amp;|#)/g, "&amp;").replace(/"/g, "&quot;");
 const html = (s) => String(s).replace(/&(?!amp;|#)/g, "&amp;");
+
+/* Business street address (js/site-config.js → businessAddress, one line per entry). */
+const ADDRESS = (SITE.businessAddress || []).filter(Boolean);
+const addressLines = (sep) => ADDRESS.map(html).join(sep);
+
+/* Card brand logos, shown in the footer, the cart, and at checkout. */
+const CARDS = [
+  ["visa", "Visa", '<rect width="48" height="32" rx="4" fill="#fff"/><text x="24" y="20.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="900" font-style="italic" fill="#1A1F71">VISA</text>'],
+  ["mastercard", "Mastercard", '<rect width="48" height="32" rx="4" fill="#fff"/><circle cx="19" cy="16" r="9" fill="#EB001B"/><circle cx="29" cy="16" r="9" fill="#F79E1B"/><path d="M24 8.52a9 9 0 0 1 0 14.96a9 9 0 0 1 0-14.96z" fill="#FF5F00"/>'],
+  ["amex", "American Express", '<rect width="48" height="32" rx="4" fill="#006FCF"/><text x="24" y="20" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="900" fill="#fff">AMEX</text>'],
+  ["discover", "Discover", '<rect width="48" height="32" rx="4" fill="#fff"/><text x="24" y="18.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.4" font-weight="700" fill="#231F20">DISCOVER</text><rect x="8" y="22" width="32" height="2" rx="1" fill="#FF6000"/>']
+];
+const CARD_NAMES = "Visa, Mastercard, American Express, and Discover";
+function cardLogos(label = "Accepted cards") {
+  return `<ul class="card-logos" aria-label="${label}">${CARDS.map(([id, name, svg]) => `<li data-card="${id}"><svg viewBox="0 0 48 32" width="42" height="28" role="img" aria-label="${name}"><title>${name}</title>${svg}</svg></li>`).join("")}</ul>`;
+}
 const fmt = (n) => "$" + n;
 const metaLine = `Instant access with a license · <a href="/refunds.html">14-day refund policy</a> · Applicable taxes are shown at checkout.`;
 
@@ -92,7 +108,8 @@ function footer() {
         <p class="footer-brand">Novaris Photo Guides</p>
         <p>Photography field guides for your phone and printable PDF guides: shot lists, lighting diagrams, posing references, settings, and planning worksheets.</p>
         <p>Support: <a href="mailto:${EMAIL}" data-support-email>${EMAIL}</a></p>
-        <p><a href="/field-kit/#/start">Activate a license</a></p>
+${ADDRESS.length ? `        <p class="footer-address">${addressLines("<br>")}</p>
+` : ""}        <p><a href="/field-kit/#/start">Activate a license</a></p>
       </div>
       <nav aria-label="Guides">
         <p class="footer-heading">Guides</p>
@@ -120,6 +137,7 @@ ${FIELD_KIT.map((q) => `          <li><a href="/${q.slug}.html">${html(q.name)}<
       </div>
     </div>
     <p class="footer-mark" aria-hidden="true">Novaris</p>
+    <div class="footer-pay"><p>We accept</p>${cardLogos()}</div>
     <div class="footer-bottom">
       <p>&copy; <span data-year>2026</span> Novaris Photo Guides. All rights reserved.</p>
       <p>Prices in USD. Applicable taxes are shown at checkout.</p>
@@ -528,7 +546,7 @@ function about() {
     <p>The guides are reference and planning tools. They aren't courses, video lessons, coaching, or critique, and they don't include feedback on anyone's photographs. The <a href="/disclaimer.html">Disclaimer</a> covers this in more detail.</p>
 
     <h2>How we sell</h2>
-    <p>Prices are listed in US dollars on each guide's page, and applicable taxes are shown at checkout. Payment is handled by a third-party payment provider, so we never see your full card details. Field Kit license codes appear on your confirmation page as soon as payment is complete, and PDF guides are delivered by download link right after payment. If a guide isn't right for you, you can ask for a full refund within 14 days, with no reason required.</p>
+    <p>Prices are listed in US dollars on each guide's page, and applicable taxes are shown at checkout. We accept ${CARD_NAMES} credit and debit cards. Payment is handled by a third-party payment provider, so we never see your full card details. Field Kit license codes appear on your confirmation page as soon as payment is complete, and PDF guides are delivered by download link right after payment. If a guide isn't right for you, you can ask for a full refund within 14 days, with no reason required.</p>
     <p>This website uses no cookies, no analytics, and no advertising trackers. The <a href="/privacy.html">Privacy Policy</a> explains what information we receive when you buy and how we use it.</p>
 
     <h2>Get in touch</h2>
@@ -539,7 +557,7 @@ function about() {
 const faqGroups = [
   ["Buying and delivery", [
     ["What do I receive after I buy a Field Kit guide?", `<p>As soon as payment is complete, you're shown a confirmation page. It shows your product, the date and time, your order reference when the payment provider supplies one, and your license code. The code is activated automatically in that browser, and the <strong>Open Field Kit</strong> button takes you straight into your guide. You can save the confirmation as a PDF or print it. Nothing is shipped. See the <a href="/delivery.html">Delivery Policy</a>.</p>`],
-    ["Who handles payment, and are taxes included?", `<p>Payment is handled at checkout by a third-party payment provider; Novaris Photo Guides never sees your full card details. Prices are shown in US dollars, and applicable taxes are calculated and shown at checkout before you pay.</p>`],
+    ["Who handles payment, and are taxes included?", `<p>We accept ${CARD_NAMES} credit and debit cards. Payment is handled at checkout by a third-party payment provider; Novaris Photo Guides never sees your full card details. Prices are shown in US dollars, and applicable taxes are calculated and shown at checkout before you pay.</p>`],
     ["Why do I have to tick a box before checkout?", `<p>In your cart, before checkout, you confirm that you agree to the <a href="/terms.html">Terms of Service</a> and <a href="/refunds.html">Refund Policy</a>, so the license terms and the 14-day refund are clear before you pay.</p>`],
     ["What does the Complete Reference Library include?", `<p>All five guides: Portrait Session, Wedding Day, Product Photography, Landscape &amp; Travel Field, and Event Coverage. One license code unlocks all of them in the Field Kit.</p>`]
   ]],
@@ -616,7 +634,12 @@ function contact() {
       <p class="contact-email"><a href="mailto:${EMAIL}" data-support-email>${EMAIL}</a></p>
       <p style="margin:0">Response time: within two business days.</p>
     </div>
-
+${ADDRESS.length ? `
+    <div class="contact-card">
+      <p class="muted" style="margin-bottom:.4em">Business address</p>
+      <address class="contact-address">Novaris Photo Guides<br>${addressLines("<br>")}</address>
+    </div>
+` : ""}
     <h2>What to include</h2>
     <p>So we can find your order and answer in one reply, please include:</p>
     <ul>
@@ -688,7 +711,7 @@ function terms() {
     <p>The licenses you activate and the work you save in the Field Kit, such as shot lists, worksheets, and locations, are stored only in your browser on each device. We don't receive or keep a copy. You are responsible for backing up your own data using the Export backup feature in the Field Kit. We can't recover data that your browser or device deletes.</p>
 
     <h2>6. Prices, taxes, and payment</h2>
-    <p>Prices are listed in US dollars on each guide's page. Applicable taxes are calculated and shown at checkout before you pay. Payment is handled by a third-party payment provider, and your payment is also subject to that provider's terms. We never receive your full payment card details. We may change prices for future purchases; a price change never affects an order you have already paid for.</p>
+    <p>Prices are listed in US dollars on each guide's page. Applicable taxes are calculated and shown at checkout before you pay. We accept ${CARD_NAMES} credit and debit cards. Payment is handled by a third-party payment provider, and your payment is also subject to that provider's terms. We never receive your full payment card details. We may change prices for future purchases; a price change never affects an order you have already paid for.</p>
 
     <h2>7. Delivery</h2>
     <p>Licenses are delivered digitally and immediately, as described in our <a href="/delivery.html">Delivery Policy</a>.</p>
@@ -746,7 +769,7 @@ function privacy() {
     <p><strong>Location.</strong> The sun planner can use your current location if you choose "Use my current location" and allow it in your browser. The coordinates are used only on your device to calculate sun times, and are stored only in your browser if you save them. You can enter coordinates by hand instead.</p>
 
     <h2>Payments</h2>
-    <p>Payments are handled by third-party payment providers. At checkout, the payment provider collects your name, email address, billing details, and payment information and processes them under its own privacy policy. Novaris Photo Guides never sees your full payment card details.</p>
+    <p>Payments are handled by third-party payment providers. At checkout, the payment provider collects your name, email address, billing and shipping details, and payment information and processes them under its own privacy policy. Novaris Photo Guides never sees your full payment card details.</p>
 
     <h2>Information we receive when you buy</h2>
     <p>After a purchase, we receive order information from the payment provider: your name, your email address, the products you purchased, and your country. If you email us, we also receive your email address and whatever you include in your message.</p>
@@ -899,7 +922,7 @@ function consumerRights() {
     lede: "Information for consumers, especially in the European Union and the United Kingdom, about buying digital content from Novaris Photo Guides.",
     content: `
     <h2>Who you are buying from</h2>
-    <p>You are buying from Novaris Photo Guides. You can reach us by email at ${MAIL} or through our <a href="/contact.html">Contact page</a>. Payment is taken by a third-party payment provider at checkout.</p>
+    <p>You are buying from Novaris Photo Guides${ADDRESS.length ? `, ${addressLines(", ")}` : ""}. You can reach us by email at ${MAIL} or through our <a href="/contact.html">Contact page</a>. Payment is taken by a third-party payment provider at checkout.</p>
 
     <h2>What you are buying</h2>
     <p>Each purchase is a license to digital content: either a browser-based field guide in the Novaris Field Kit, unlocked by a license code and supplied on the order confirmation page, or a printable PDF guide (with any add-ons you choose), supplied by download link straight after payment. Both are supplied immediately after payment. Each guide's page describes its contents and functionality and lists what you need to use it (a modern web browser on a phone, tablet, or computer).</p>
@@ -935,14 +958,15 @@ function cartPage() {
     <p class="muted">Loading your cart…</p>
     <noscript><p>Your cart needs JavaScript. Please turn it on to continue.</p></noscript>
   </div>
+  <div class="accepted-cards"><p>We accept</p>${cardLogos()}</div>
 </div>
 <div class="section" aria-hidden="true" style="padding-top:0"></div>`;
   write("cart.html", pageDoc({ title: "Your cart | Novaris Photo Guides", desc: "Review the guides and add-ons in your cart before checkout.", url: "/cart.html", current: "cart", body, noindex: true }));
 }
 
 /*
-  Checkout: a four-step form (details, billing, review, payment). Payment is a
-  placeholder until the custom payment processor is connected. The form logic
+  Checkout: a four-step form (details, billing and shipping, review, card
+  payment). Card payment is not connected to a payment processor yet. The form logic
   is in js/checkout.js; the order comes from window.NOVARIS_CART (js/cart.js).
 */
 const COUNTRY_CODES = "AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split(" ");
@@ -958,7 +982,7 @@ function checkoutPage() {
   const field = (id, label, attrs, opts = {}) => `
           <div class="field${opts.wide ? " field-wide" : ""}">
             <label for="${id}">${label}${opts.optional ? ' <span class="optional">(optional)</span>' : ""}</label>
-            <input id="${id}" name="${id}" ${attrs}${opts.optional ? "" : " required"}>
+            <input id="${id}"${opts.noName ? "" : ` name="${id}"`} ${attrs}${opts.optional ? "" : " required"}${opts.disabled ? " disabled" : ""}>
           </div>`;
   const step = (n, title) => `<li><button type="button" class="step-link" data-step-link="${n}" disabled><span class="step-num">${n}</span><span>${title}</span></button></li>`;
   const body = `
@@ -992,8 +1016,9 @@ function checkoutPage() {
         </section>
 
         <section class="checkout-step" data-step="2" aria-labelledby="step2-title" hidden>
-          <h2 id="step2-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 2 of 4</span> Billing details</h2>
-          <p class="muted small">The address your payment method is registered to. It's also used to work out applicable taxes.</p>
+          <h2 id="step2-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 2 of 4</span> Billing and shipping</h2>
+          <h3 class="checkout-subheading">Billing address</h3>
+          <p class="muted small">The address your card is registered to. It's also used to work out applicable taxes.</p>
           <div class="field-grid">
           <div class="field field-wide">
             <label for="country">Country or region</label>
@@ -1001,6 +1026,17 @@ function checkoutPage() {
               <option value="">Choose…</option>${countryOptions()}
             </select>
           </div>${field("address-1", "Street address", 'type="text" autocomplete="address-line1"', { wide: true })}${field("address-2", "Apartment, suite, etc.", 'type="text" autocomplete="address-line2"', { wide: true, optional: true })}${field("city", "Town or city", 'type="text" autocomplete="address-level2"')}${field("region", "State, province, or region", 'type="text" autocomplete="address-level1"', { optional: true })}${field("postcode", "ZIP or postal code", 'type="text" autocomplete="postal-code"', { optional: true })}${field("company", "Company", 'type="text" autocomplete="organization"', { optional: true })}
+          </div>
+          <h3 class="checkout-subheading">Shipping address</h3>
+          <p class="muted small">All our guides are delivered digitally, so nothing is posted. Add a shipping address only if it's different from your billing address.</p>
+          <label class="buy-check ship-same"><input type="checkbox" id="ship-same" checked> <span>Same as billing address</span></label>
+          <div class="field-grid" data-ship-fields hidden>${field("ship-name", "Full name", 'type="text" autocomplete="shipping name"', { wide: true, disabled: true })}
+          <div class="field field-wide">
+            <label for="ship-country">Country or region</label>
+            <select id="ship-country" name="ship-country" autocomplete="shipping country" required disabled>
+              <option value="">Choose…</option>${countryOptions()}
+            </select>
+          </div>${field("ship-address-1", "Street address", 'type="text" autocomplete="shipping address-line1"', { wide: true, disabled: true })}${field("ship-address-2", "Apartment, suite, etc.", 'type="text" autocomplete="shipping address-line2"', { wide: true, optional: true, disabled: true })}${field("ship-city", "Town or city", 'type="text" autocomplete="shipping address-level2"', { disabled: true })}${field("ship-region", "State, province, or region", 'type="text" autocomplete="shipping address-level1"', { optional: true, disabled: true })}${field("ship-postcode", "ZIP or postal code", 'type="text" autocomplete="shipping postal-code"', { optional: true, disabled: true })}
           </div>
           <div class="step-actions">
             <button type="button" class="btn btn-ghost" data-back>Back</button>
@@ -1019,9 +1055,13 @@ function checkoutPage() {
               <div class="review-head"><h3>Billing</h3><button type="button" class="link-button" data-go="2">Edit<span class="visually-hidden"> billing details</span></button></div>
               <p data-review="billing"></p>
             </div>
+            <div class="review-block">
+              <div class="review-head"><h3>Shipping</h3><button type="button" class="link-button" data-go="2">Edit<span class="visually-hidden"> shipping address</span></button></div>
+              <p data-review="shipping"></p>
+            </div>
           </div>
           <p class="review-total"><span>Total</span><strong data-review-total></strong></p>
-          <p class="muted small">Applicable taxes are shown at payment. Your guides are delivered right after payment: Field Kit guides with a license code, PDF guides as a download. By continuing you confirm the <a href="/terms.html">Terms of Service</a> and <a href="/refunds.html">Refund Policy</a> you agreed to in your cart.</p>
+          <p class="muted small">Your guides are delivered right after payment: Field Kit guides with a license code, PDF guides as a download. By continuing you confirm the <a href="/terms.html">Terms of Service</a> and <a href="/refunds.html">Refund Policy</a> you agreed to in your cart.</p>
           <div class="step-actions">
             <button type="button" class="btn btn-ghost" data-back>Back</button>
             <button type="button" class="btn btn-primary" data-next>Continue to payment</button>
@@ -1031,17 +1071,29 @@ function checkoutPage() {
         <section class="checkout-step" data-step="4" aria-labelledby="step4-title" hidden>
           <h2 id="step4-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 4 of 4</span> Payment</h2>
           <!--
-            Payment placeholder: connect the payment processor here.
+            Card payment: connect the payment processor here. Replace the card
+            fields with the processor's own secure fields, and the [data-pay]
+            click handler in js/checkout.js with the processor's payment call.
             Order: window.NOVARIS_CART.items() and .subtotal() (recalculate prices on the server).
             Customer: window.NOVARIS_CHECKOUT.details().
             After a successful payment: window.NOVARIS_CART.clear().
+            The card inputs have no name attribute, so they are never submitted or stored.
           -->
-          <div class="checkout-placeholder" data-payment>
-            <p><strong>Payment coming soon.</strong></p>
-            <p>Payment isn't available yet, so no order can be placed and nothing will be charged. Your cart stays saved in this browser.</p>
+          <fieldset class="pay-methods">
+            <legend>Payment method</legend>
+            <label class="pay-method">
+              <input type="radio" name="pay-method" value="card" checked>
+              <span class="pay-method-name">Credit or debit card</span>
+              ${cardLogos("Cards we accept")}
+            </label>
+          </fieldset>
+          <div class="field-grid card-fields" data-card-fields>${field("card-name", "Name on card", 'type="text" autocomplete="cc-name"', { wide: true, noName: true })}${field("card-number", "Card number", 'type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23"', { wide: true, noName: true })}${field("card-expiry", "Expiry date", 'type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7"', { noName: true })}${field("card-cvc", "Security code", 'type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" maxlength="4"', { noName: true })}
           </div>
+          <p class="checkout-notice" data-payment>Card payments are still being connected. Until then, no card is charged and no order is placed.</p>
+          <p class="pay-status" data-pay-status role="status" aria-live="polite"></p>
           <div class="step-actions">
             <button type="button" class="btn btn-ghost" data-back>Back</button>
+            <button type="button" class="btn btn-primary" data-pay>Pay now</button>
           </div>
         </section>
       </form>

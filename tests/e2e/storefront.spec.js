@@ -60,7 +60,7 @@ test("cart: add guides with add-ons, change them, and remove them", async ({ pag
   await expect(page.locator(".header-cart [data-cart-count]")).toHaveText("1");
 });
 
-test("cart: checkout needs the terms box, then a step-by-step checkout with payment coming soon", async ({ page }) => {
+test("cart: checkout needs the terms box, then a step-by-step checkout with billing, shipping, and card payment", async ({ page }) => {
   await page.goto("/cart.html");
   await expect(page.locator(".cart-empty")).toContainText("Your cart is empty.");
   await page.goto("/drone-aerial-planning-guide.html");
@@ -96,20 +96,40 @@ test("cart: checkout needs the terms box, then a step-by-step checkout with paym
   await page.getByRole("button", { name: "Continue to review" }).click();
   await expect(page.locator("#country-error")).toHaveText("Choose your country or region.");
   await page.selectOption("#country", "US");
+  await expect(page.locator("#ship-name")).toBeHidden();
+  await page.getByLabel("Same as billing address").uncheck();
+  await expect(page.locator("#ship-name")).toBeVisible();
+  await page.getByLabel("Same as billing address").check();
   await page.fill("#address-1", "12 Test Street");
   await page.fill("#city", "Portland");
   await page.press("#city", "Enter");
   // Step 3: review shows what was entered.
   await expect(page.locator("[data-review='details']")).toContainText("Alex Rivera");
   await expect(page.locator("[data-review='billing']")).toContainText("United States");
+  await expect(page.locator("[data-review='shipping']")).toHaveText("Same as billing address");
   await expect(page.locator("[data-review-total]")).toHaveText(/^\$\d+ USD$/);
   await page.getByRole("button", { name: "Edit details" }).click();
   await expect(page.locator("#email")).toHaveValue("alex@example.com");
   await page.locator("[data-step-link='3']").click();
   await page.getByRole("button", { name: "Continue to payment" }).click();
-  // Step 4: payment is a placeholder; nothing can be paid.
-  await expect(page.locator("[data-payment]")).toContainText("Payment coming soon.");
-  await expect(page.locator("[data-payment] input, [data-payment] button")).toHaveCount(0);
+  // Step 4: card payment with the accepted card logos; nothing is charged yet.
+  await expect(page.getByRole("radio", { name: "Credit or debit card" })).toBeChecked();
+  for (const name of ["Visa", "Mastercard", "American Express", "Discover"]) await expect(page.locator(".pay-method").getByRole("img", { name })).toBeVisible();
+  const pay = page.getByRole("button", { name: /^Pay \$\d+$/ });
+  await pay.click();
+  await expect(page.locator("#card-number-error")).toHaveText("Enter your card number.");
+  await page.fill("#card-name", "Alex Rivera");
+  await page.locator("#card-number").pressSequentially("4242424242424241");
+  await expect(page.locator("#card-number")).toHaveValue("4242 4242 4242 4241");
+  await page.locator("#card-expiry").pressSequentially("1299");
+  await expect(page.locator("#card-expiry")).toHaveValue("12 / 99");
+  await page.fill("#card-cvc", "123");
+  await pay.click();
+  await expect(page.locator("#card-number-error")).toHaveText("Check your card number.");
+  await page.fill("#card-number", "4242 4242 4242 4242");
+  await pay.click();
+  await expect(page.locator("[data-pay-status]")).toContainText("Your card was not charged.");
+  expect(await page.locator("[data-card-fields] input[name]").count()).toBe(0);
   expect(await page.evaluate(() => window.NOVARIS_CHECKOUT.details().city)).toBe("Portland");
   await expect(page.locator("meta[name='robots']")).toHaveAttribute("content", "noindex, nofollow");
 });
@@ -171,6 +191,7 @@ test("support email, header, and footer links are present", async ({ page }) => 
   await expect(page.locator(".site-nav a", { hasText: "Field Kit" })).toHaveAttribute("href", "/field-kit/");
   await expect(page.locator(".site-footer a", { hasText: "Activate a license" })).toHaveAttribute("href", "/field-kit/#/start");
   await expect(page.locator(".site-footer a[href^='mailto:buckenovaris@novarisguides.com']")).toHaveCount(1);
+  await expect(page.locator(".footer-pay").getByRole("img")).toHaveCount(4);
 });
 
 test("product page previews render the real Field Kit", async ({ page }) => {

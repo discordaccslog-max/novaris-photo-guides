@@ -93,8 +93,9 @@
         </section>
 
         <section class="checkout-step" data-step="2" aria-labelledby="step2-title" hidden>
-          <h2 id="step2-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 2 of 4</span> Billing details</h2>
-          <p class="muted small">The address your payment method is registered to. It's also used to work out applicable taxes.</p>
+          <h2 id="step2-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 2 of 4</span> Billing and shipping</h2>
+          <h3 class="checkout-subheading">Billing address</h3>
+          <p class="muted small">The address your card is registered to. It's also used to work out applicable taxes.</p>
           <div class="field-grid">
           <div class="field field-wide">
             <label for="country">Country or region</label>
@@ -127,6 +128,41 @@
             <input id="company" name="company" type="text" autocomplete="organization">
           </div>
           </div>
+          <h3 class="checkout-subheading">Shipping address</h3>
+          <p class="muted small">All our guides are delivered digitally, so nothing is posted. Add a shipping address only if it's different from your billing address.</p>
+          <label class="buy-check ship-same"><input type="checkbox" id="ship-same" checked> <span>Same as billing address</span></label>
+          <div class="field-grid" data-ship-fields hidden>
+          <div class="field field-wide">
+            <label for="ship-name">Full name</label>
+            <input id="ship-name" name="ship-name" type="text" autocomplete="shipping name" required disabled>
+          </div>
+          <div class="field field-wide">
+            <label for="ship-country">Country or region</label>
+            <select id="ship-country" name="ship-country" autocomplete="shipping country" required disabled>
+              <option value="">Choose…</option><option value="AF">Afghanistan</option><option value="AX">Åland Islands</option><option value="AL">Albania</option><option value="DZ">Algeria</option><option value="AS">American Samoa</option><option value="AD">Andorra</option><option value="AO">Angola</option><option value="AI">Anguilla</option><option value="AQ">Antarctica</option><option value="AG">Antigua &amp; Barbuda</option><option value="AR">Argentina</option><option value="AM">Armenia</option><option value="AW">Aruba</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="AZ">Azerbaijan</option><option value="BS">Bahamas</option><option value="BH">Bahrain</option><option value="BD">Bangladesh</option><option value="BB">Barbados</option><option value="BY">Belarus</option><option value="BE">Belgium</option><option value="BZ">Belize</option><option value="BJ">Benin</option><option value="BM">Bermuda</option><option value="BT">Bhutan</option><option value="BO">Bolivia</option><option value="BA">Bosnia &amp; Herzegovina</option><option value="BW">Botswana</option><option value="BV">Bouvet Island</option><option value="BR">Brazil</option><option value="IO">British Indian Ocean Territory</option><option value="VG">British Virgin Islands</option><option value="BN">Brunei</option><option value="BG">Bulgaria</option><option value="BF">Burkina Faso</option><option value="BI">Burundi</option><option value="KH">Cambodia</option><option value="CM">Cameroon</option><option value="CA">Canada</option><option value="CV">Cape Verde</option><option value="BQ">Caribbean Netherlands</option><option value="KY">Cayman Islands</option><option value="CF">Central African Republic</option><option value="TD">Chad</option><option value="CL">Chile</option><option value="CN">China</option><option value="CX">Christmas Island</option><option value="CC">Cocos (Keeling) Islands</option><option value="CO">Colombia</option><option value="KM">Comoros</option><option value="CG">Congo - Brazzaville</option><option value="CD">Congo - Kinshasa</option><option value="CK">Cook Islands</option><option value="CR">Costa Rica</option><option value="CI">Côte d’Ivoire</option><option value="HR">Croatia</option><option value="CU">Cuba</option><option value="CW">Curaçao</option><option value="CY">Cyprus</option><option value="CZ">Czechia</option><option value="DK">Denmark</option><option value="DJ">Djibouti</option><option value="DM">Dominica</option><option value="DO">Dominican Republic</option><option value="EC">Ecuador</option><option value="EG">Egypt</option><option value="SV">El Salvador</option><option value="GQ">Equatorial Guinea</option><option value="ER">Eritrea</option><option value="EE">Estonia</option><option value="SZ">Eswatini</option><option value="ET">Ethiopia</option><option value="FK">Falkland Islands</option><option value="FO">Faroe Islands</option><option value="FJ">Fiji</option><option value="FI">Finland</option><option value="FR">France</option><option value="GF">French Guiana</option><option value="PF">French Polynesia</option><option value="TF">French Southern Territories</option><option value="GA">Gabon</option><option value="GM">Gambia</option><option value="GE">Georgia</option><option value="DE">Germany</option><option value="GH">Ghana</option><option value="GI">Gibraltar</option><option value="GR">Greece</option><option value="GL">Greenland</option><option value="GD">Grenada</option><option value="GP">Guadeloupe</option><option value="GU">Guam</option><option value="GT">Guatemala</option><option value="GG">Guernsey</option><option value="GN">Guinea</option><option value="GW">Guinea-Bissau</option><option value="GY">Guyana</option><option value="HT">Haiti</option><option value="HM">Heard &amp; McDonald Islands</option><option value="HN">Honduras</option><option value="HK">Hong Kong SAR China</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="IN">India</option><option value="ID">Indonesia</option><option value="IR">Iran</option><option value="IQ">Iraq</option><option value="IE">Ireland</option><option value="IM">Isle of Man</option><option value="IL">Israel</option><option value="IT">Italy</option><option value="JM">Jamaica</option><option value="JP">Japan</option><option value="JE">Jersey</option><option value="JO">Jordan</option><option value="KZ">Kazakhstan</option><option value="KE">Kenya</option><option value="KI">Kiribati</option><option value="KW">Kuwait</option><option value="KG">Kyrgyzstan</option><option value="LA">Laos</option><option value="LV">Latvia</option><option value="LB">Lebanon</option><option value="LS">Lesotho</option><option value="LR">Liberia</option><option value="LY">Libya</option><option value="LI">Liechtenstein</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MO">Macao SAR China</option><option value="MG">Madagascar</option><option value="MW">Malawi</option><option value="MY">Malaysia</option><option value="MV">Maldives</option><option value="ML">Mali</option><option value="MT">Malta</option><option value="MH">Marshall Islands</option><option value="MQ">Martinique</option><option value="MR">Mauritania</option><option value="MU">Mauritius</option><option value="YT">Mayotte</option><option value="MX">Mexico</option><option value="FM">Micronesia</option><option value="MD">Moldova</option><option value="MC">Monaco</option><option value="MN">Mongolia</option><option value="ME">Montenegro</option><option value="MS">Montserrat</option><option value="MA">Morocco</option><option value="MZ">Mozambique</option><option value="MM">Myanmar (Burma)</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NL">Netherlands</option><option value="NC">New Caledonia</option><option value="NZ">New Zealand</option><option value="NI">Nicaragua</option><option value="NE">Niger</option><option value="NG">Nigeria</option><option value="NU">Niue</option><option value="NF">Norfolk Island</option><option value="KP">North Korea</option><option value="MK">North Macedonia</option><option value="MP">Northern Mariana Islands</option><option value="NO">Norway</option><option value="OM">Oman</option><option value="PK">Pakistan</option><option value="PW">Palau</option><option value="PS">Palestinian Territories</option><option value="PA">Panama</option><option value="PG">Papua New Guinea</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PH">Philippines</option><option value="PN">Pitcairn Islands</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="PR">Puerto Rico</option><option value="QA">Qatar</option><option value="RE">Réunion</option><option value="RO">Romania</option><option value="RU">Russia</option><option value="RW">Rwanda</option><option value="WS">Samoa</option><option value="SM">San Marino</option><option value="ST">São Tomé &amp; Príncipe</option><option value="SA">Saudi Arabia</option><option value="SN">Senegal</option><option value="RS">Serbia</option><option value="SC">Seychelles</option><option value="SL">Sierra Leone</option><option value="SG">Singapore</option><option value="SX">Sint Maarten</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="SB">Solomon Islands</option><option value="SO">Somalia</option><option value="ZA">South Africa</option><option value="GS">South Georgia &amp; South Sandwich Islands</option><option value="KR">South Korea</option><option value="SS">South Sudan</option><option value="ES">Spain</option><option value="LK">Sri Lanka</option><option value="BL">St. Barthélemy</option><option value="SH">St. Helena</option><option value="KN">St. Kitts &amp; Nevis</option><option value="LC">St. Lucia</option><option value="MF">St. Martin</option><option value="PM">St. Pierre &amp; Miquelon</option><option value="VC">St. Vincent &amp; Grenadines</option><option value="SD">Sudan</option><option value="SR">Suriname</option><option value="SJ">Svalbard &amp; Jan Mayen</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="SY">Syria</option><option value="TW">Taiwan</option><option value="TJ">Tajikistan</option><option value="TZ">Tanzania</option><option value="TH">Thailand</option><option value="TL">Timor-Leste</option><option value="TG">Togo</option><option value="TK">Tokelau</option><option value="TO">Tonga</option><option value="TT">Trinidad &amp; Tobago</option><option value="TN">Tunisia</option><option value="TR">Türkiye</option><option value="TM">Turkmenistan</option><option value="TC">Turks &amp; Caicos Islands</option><option value="TV">Tuvalu</option><option value="UM">U.S. Outlying Islands</option><option value="VI">U.S. Virgin Islands</option><option value="UG">Uganda</option><option value="UA">Ukraine</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="UY">Uruguay</option><option value="UZ">Uzbekistan</option><option value="VU">Vanuatu</option><option value="VA">Vatican City</option><option value="VE">Venezuela</option><option value="VN">Vietnam</option><option value="WF">Wallis &amp; Futuna</option><option value="EH">Western Sahara</option><option value="YE">Yemen</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option>
+            </select>
+          </div>
+          <div class="field field-wide">
+            <label for="ship-address-1">Street address</label>
+            <input id="ship-address-1" name="ship-address-1" type="text" autocomplete="shipping address-line1" required disabled>
+          </div>
+          <div class="field field-wide">
+            <label for="ship-address-2">Apartment, suite, etc. <span class="optional">(optional)</span></label>
+            <input id="ship-address-2" name="ship-address-2" type="text" autocomplete="shipping address-line2" disabled>
+          </div>
+          <div class="field">
+            <label for="ship-city">Town or city</label>
+            <input id="ship-city" name="ship-city" type="text" autocomplete="shipping address-level2" required disabled>
+          </div>
+          <div class="field">
+            <label for="ship-region">State, province, or region <span class="optional">(optional)</span></label>
+            <input id="ship-region" name="ship-region" type="text" autocomplete="shipping address-level1" disabled>
+          </div>
+          <div class="field">
+            <label for="ship-postcode">ZIP or postal code <span class="optional">(optional)</span></label>
+            <input id="ship-postcode" name="ship-postcode" type="text" autocomplete="shipping postal-code" disabled>
+          </div>
+          </div>
           <div class="step-actions">
             <button type="button" class="btn btn-ghost" data-back>Back</button>
             <button type="button" class="btn btn-primary" data-next>Continue to review</button>
@@ -144,9 +180,13 @@
               <div class="review-head"><h3>Billing</h3><button type="button" class="link-button" data-go="2">Edit<span class="visually-hidden"> billing details</span></button></div>
               <p data-review="billing"></p>
             </div>
+            <div class="review-block">
+              <div class="review-head"><h3>Shipping</h3><button type="button" class="link-button" data-go="2">Edit<span class="visually-hidden"> shipping address</span></button></div>
+              <p data-review="shipping"></p>
+            </div>
           </div>
           <p class="review-total"><span>Total</span><strong data-review-total></strong></p>
-          <p class="muted small">Applicable taxes are shown at payment. Your guides are delivered right after payment: Field Kit guides with a license code, PDF guides as a download. By continuing you confirm the <a href="/terms.html">Terms of Service</a> and <a href="/refunds.html">Refund Policy</a> you agreed to in your cart.</p>
+          <p class="muted small">Your guides are delivered right after payment: Field Kit guides with a license code, PDF guides as a download. By continuing you confirm the <a href="/terms.html">Terms of Service</a> and <a href="/refunds.html">Refund Policy</a> you agreed to in your cart.</p>
           <div class="step-actions">
             <button type="button" class="btn btn-ghost" data-back>Back</button>
             <button type="button" class="btn btn-primary" data-next>Continue to payment</button>
@@ -156,17 +196,45 @@
         <section class="checkout-step" data-step="4" aria-labelledby="step4-title" hidden>
           <h2 id="step4-title" class="checkout-heading" tabindex="-1"><span class="step-count">Step 4 of 4</span> Payment</h2>
           <!--
-            Payment placeholder: connect the payment processor here.
+            Card payment: connect the payment processor here. Replace the card
+            fields with the processor's own secure fields, and the [data-pay]
+            click handler in js/checkout.js with the processor's payment call.
             Order: window.NOVARIS_CART.items() and .subtotal() (recalculate prices on the server).
             Customer: window.NOVARIS_CHECKOUT.details().
             After a successful payment: window.NOVARIS_CART.clear().
+            The card inputs have no name attribute, so they are never submitted or stored.
           -->
-          <div class="checkout-placeholder" data-payment>
-            <p><strong>Payment coming soon.</strong></p>
-            <p>Payment isn't available yet, so no order can be placed and nothing will be charged. Your cart stays saved in this browser.</p>
+          <fieldset class="pay-methods">
+            <legend>Payment method</legend>
+            <label class="pay-method">
+              <input type="radio" name="pay-method" value="card" checked>
+              <span class="pay-method-name">Credit or debit card</span>
+              <ul class="card-logos" aria-label="Cards we accept"><li data-card="visa"><svg viewBox="0 0 48 32" width="42" height="28" role="img" aria-label="Visa"><title>Visa</title><rect width="48" height="32" rx="4" fill="#fff"/><text x="24" y="20.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="900" font-style="italic" fill="#1A1F71">VISA</text></svg></li><li data-card="mastercard"><svg viewBox="0 0 48 32" width="42" height="28" role="img" aria-label="Mastercard"><title>Mastercard</title><rect width="48" height="32" rx="4" fill="#fff"/><circle cx="19" cy="16" r="9" fill="#EB001B"/><circle cx="29" cy="16" r="9" fill="#F79E1B"/><path d="M24 8.52a9 9 0 0 1 0 14.96a9 9 0 0 1 0-14.96z" fill="#FF5F00"/></svg></li><li data-card="amex"><svg viewBox="0 0 48 32" width="42" height="28" role="img" aria-label="American Express"><title>American Express</title><rect width="48" height="32" rx="4" fill="#006FCF"/><text x="24" y="20" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="900" fill="#fff">AMEX</text></svg></li><li data-card="discover"><svg viewBox="0 0 48 32" width="42" height="28" role="img" aria-label="Discover"><title>Discover</title><rect width="48" height="32" rx="4" fill="#fff"/><text x="24" y="18.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.4" font-weight="700" fill="#231F20">DISCOVER</text><rect x="8" y="22" width="32" height="2" rx="1" fill="#FF6000"/></svg></li></ul>
+            </label>
+          </fieldset>
+          <div class="field-grid card-fields" data-card-fields>
+          <div class="field field-wide">
+            <label for="card-name">Name on card</label>
+            <input id="card-name" type="text" autocomplete="cc-name" required>
           </div>
+          <div class="field field-wide">
+            <label for="card-number">Card number</label>
+            <input id="card-number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23" required>
+          </div>
+          <div class="field">
+            <label for="card-expiry">Expiry date</label>
+            <input id="card-expiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7" required>
+          </div>
+          <div class="field">
+            <label for="card-cvc">Security code</label>
+            <input id="card-cvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" maxlength="4" required>
+          </div>
+          </div>
+          <p class="checkout-notice" data-payment>Card payments are still being connected. Until then, no card is charged and no order is placed.</p>
+          <p class="pay-status" data-pay-status role="status" aria-live="polite"></p>
           <div class="step-actions">
             <button type="button" class="btn btn-ghost" data-back>Back</button>
+            <button type="button" class="btn btn-primary" data-pay>Pay now</button>
           </div>
         </section>
       </form>
@@ -222,6 +290,7 @@
       </div>
     </div>
     <p class="footer-mark" aria-hidden="true">Novaris</p>
+    <div class="footer-pay"><p>We accept</p><ul class="card-logos" aria-label="Accepted cards"><li data-card="visa"><svg viewBox="0 0 48 32" width="42" height="28" role="img" aria-label="Visa"><title>Visa</title><rect width="48" height="32" rx="4" fill="#fff"/><text x="24" y="20.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="900" font-style="italic" fill="#1A1F71">VISA</text></svg></li><li data-card="mastercard"><svg viewBox="0 0 48 32" width="42" height="28" role="img" aria-label="Mastercard"><title>Mastercard</title><rect width="48" height="32" rx="4" fill="#fff"/><circle cx="19" cy="16" r="9" fill="#EB001B"/><circle cx="29" cy="16" r="9" fill="#F79E1B"/><path d="M24 8.52a9 9 0 0 1 0 14.96a9 9 0 0 1 0-14.96z" fill="#FF5F00"/></svg></li><li data-card="amex"><svg viewBox="0 0 48 32" width="42" height="28" role="img" aria-label="American Express"><title>American Express</title><rect width="48" height="32" rx="4" fill="#006FCF"/><text x="24" y="20" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="900" fill="#fff">AMEX</text></svg></li><li data-card="discover"><svg viewBox="0 0 48 32" width="42" height="28" role="img" aria-label="Discover"><title>Discover</title><rect width="48" height="32" rx="4" fill="#fff"/><text x="24" y="18.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.4" font-weight="700" fill="#231F20">DISCOVER</text><rect x="8" y="22" width="32" height="2" rx="1" fill="#FF6000"/></svg></li></ul></div>
     <div class="footer-bottom">
       <p>&copy; <span data-year>2026</span> Novaris Photo Guides. All rights reserved.</p>
       <p>Prices in USD. Applicable taxes are shown at checkout.</p>

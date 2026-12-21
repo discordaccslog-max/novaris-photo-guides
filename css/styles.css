@@ -1653,3 +1653,35 @@ a:hover { text-decoration-thickness: 2px; }
 .review-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 0 0 16px; }
 .review-total strong { font-family: var(--font-display); font-size: 1.6rem; font-weight: 500; }
 .checkout-help { margin-top: 24px; }
+
+/* ---------- Card logos, shipping, and card payment ---------- */
+
+.card-logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.card-logos li { margin: 0; line-height: 0; transition: opacity 0.2s ease; }
+.card-logos svg { display: block; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+.card-logos[data-brand] li { opacity: 0.3; }
+.card-logos[data-brand="visa"] [data-card="visa"],
+.card-logos[data-brand="mastercard"] [data-card="mastercard"],
+.card-logos[data-brand="amex"] [data-card="amex"],
+.card-logos[data-brand="discover"] [data-card="discover"] { opacity: 1; }
+
+.footer-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px 0; border-top: 1px solid var(--line); font-size: 0.88rem; }
+.footer-pay p { margin: 0; }
+.footer-address { font-style: normal; }
+.accepted-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; font-size: 0.9rem; color: var(--muted); }
+.accepted-cards p { margin: 0; }
+.contact-address { font-style: normal; line-height: 1.6; }
+
+.checkout-subheading { font-family: var(--font-body); font-size: 1rem; font-weight: 600; margin: 24px 0 4px; }
+.ship-same { margin: 14px 0 4px; }
+[data-ship-fields][hidden] { display: none; }
+
+.pay-methods { border: 0; padding: 0; margin: 20px 0 8px; min-width: 0; }
+.pay-methods legend { font-size: 0.92rem; font-weight: 600; padding: 0; margin-bottom: 8px; }
+.pay-method { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; border: 2px solid var(--accent); border-radius: var(--radius-lg); background: var(--surface); cursor: pointer; }
+.pay-method input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.pay-method-name { font-weight: 600; margin-right: auto; }
+.card-fields { margin-top: 16px; }
+.checkout-notice { font-size: 0.9rem; color: var(--muted); border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin: 16px 0 0; }
+.pay-status:empty { display: none; }
+.pay-status { margin: 16px 0 0; padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); font-size: 0.95rem; }
