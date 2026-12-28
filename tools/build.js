@@ -1089,7 +1089,6 @@ function checkoutPage() {
           </fieldset>
           <div class="field-grid card-fields" data-card-fields>${field("card-name", "Name on card", 'type="text" autocomplete="cc-name"', { wide: true, noName: true })}${field("card-number", "Card number", 'type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23"', { wide: true, noName: true })}${field("card-expiry", "Expiry date", 'type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7"', { noName: true })}${field("card-cvc", "Security code", 'type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" maxlength="4"', { noName: true })}
           </div>
-          <p class="checkout-notice" data-payment>Card payments are still being connected. Until then, no card is charged and no order is placed.</p>
           <p class="pay-status" data-pay-status role="status" aria-live="polite"></p>
           <div class="step-actions">
             <button type="button" class="btn btn-ghost" data-back>Back</button>
