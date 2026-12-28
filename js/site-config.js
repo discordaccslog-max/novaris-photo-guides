@@ -5,5 +5,5 @@ window.NOVARIS_SITE = {
   siteUrl: "https://novaris-photo-guides.vercel.app",
   fieldKitPath: "/field-kit/",
   /* Business street address, one line per entry. Shown in the footer, on the Contact page, and in Consumer rights. */
-  businessAddress: []
+  businessAddress: ["10857 Old Bridgeport Ln", "Boca Raton, FL 33498", "United States"]
 };
